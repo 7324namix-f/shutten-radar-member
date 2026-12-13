@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F6F5EF">
+<title>出店レーダー 会員ページ</title>
+<style>
+:root {
+  --paper: #F6F5EF;
+  --white: #FFFFFF;
+  --ink: #202820;
+  --muted: #72786D;
+  --line: #DFE2D8;
+  --green: #203E32;
+  --green-light: #E5EDE4;
+  --lime: #D8ED9A;
+  --orange: #B94B28;
+  --orange-light: #F8EBDD;
+  --font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); color: var(--ink); background: #DFE1D9; -webkit-font-smoothing: antialiased; font-feature-settings: "palt"; line-height: 1.6; }
+button, input, a { font: inherit; }
+button, a { touch-action: manipulation; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #8DAA4C; outline-offset: 4px; }
+svg { display: block; }
+.phone { position: relative; max-width: 430px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: var(--paper); box-shadow: 0 0 60px rgba(30,45,30,.09); overflow: hidden; }
+.hidden { display: none !important; }
+.brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: var(--lime); color: var(--green); flex-shrink: 0; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-word { font-size: 15px; font-weight: 800; letter-spacing: -.045em; line-height: 1.1; }
+.brand-word small { display: block; font-size: 8px; font-weight: 600; letter-spacing: .16em; margin-top: 5px; }
+.demo-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .04em; }
+.demo-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+/* ログイン画面 */
+#loginView { min-height: 100vh; min-height: 100dvh; }
+.login-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--green); color: var(--white); padding: 28px 30px 35px; min-height: 350px; display: flex; flex-direction: column; justify-content: space-between; }
+.login-hero::before { content: ""; position: absolute; inset: 0; z-index: -2; opacity: .14; background-image: linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px); background-size: 24px 24px; }
+.radar-art { position: absolute; z-index: -1; width: 305px; height: 305px; top: 6px; right: -100px; color: var(--lime); pointer-events: none; }
+.login-top { display: flex; justify-content: space-between; align-items: center; }
+.login-top .brand { font-size: 11px; letter-spacing: .12em; font-weight: 700; }
+.login-top .brand-mark { width: 32px; height: 32px; border-radius: 9px; }
+.login-index { font-size: 10px; font-weight: 600; letter-spacing: .18em; color: #C5D3C6; }
+.login-copy { margin-top: 70px; }
+.login-copy h1 { font-size: clamp(34px, 9vw, 43px); font-weight: 800; line-height: 1.25; letter-spacing: -.07em; position: relative; }
+.login-copy h1::after { content: ""; display: block; width: 36px; height: 4px; background: var(--lime); margin-top: 20px; }
+.login-copy p { font-size: 13px; line-height: 1.95; color: #D6E0D5; margin-top: 21px; letter-spacing: .015em; }
+.login-hero .demo-tag { margin-top: 24px; color: #B1C4B4; }
+.login-form { padding: 34px 30px 30px; }
+.form-group { margin-bottom: 23px; }
+.login-form label { display: block; color: var(--ink); font-size: 12px; font-weight: 700; letter-spacing: .05em; margin-bottom: 9px; }
+.input-wrap { position: relative; }
+.input-wrap > .icon { position: absolute; left: 15px; top: 18px; width: 18px; height: 18px; color: #849080; pointer-events: none; }
+.login-form input { display: block; width: 100%; height: 56px; padding: 0 44px; color: var(--ink); border: 1px solid #CDD3C7; background: var(--white); border-radius: 9px; font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.login-form input::placeholder { color: #A2A89D; font-size: 14px; }
+.login-form input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(32,62,50,.08); }
+.password-toggle { position: absolute; top: 0; right: 0; width: 44px; height: 56px; display: grid; place-items: center; color: var(--muted); border: 0; background: transparent; }
+.login-button { width: 100%; min-height: 59px; border: none; border-radius: 9px; background: var(--lime); color: var(--green); display: flex; justify-content: space-between; align-items: center; padding: 0 20px; font-size: 15px; font-weight: 800; box-shadow: 0 3px 0 #B8CD7C; transition: transform .15s, box-shadow .15s; }
+.login-button:active { transform: translateY(3px); box-shadow: none; }
+.login-note { font-size: 11px; line-height: 1.9; color: var(--muted); padding-top: 19px; }
+.login-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); margin: 10px 30px 0; padding: 19px 0 25px; font-size: 9px; font-weight: 600; letter-spacing: .13em; color: #858B7E; }
+/* 会員ページ */
+#mainView { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.hero { background: var(--paper); padding: 24px 24px 0; }
+.hero-top { display: flex; align-items: center; justify-content: space-between; }
+.hero-top .brand-word { font-size: 15px; }
+.hero .demo-tag { font-size: 9px; }
+.greeting { margin-top: 32px; }
+.greeting-en { font-size: 10px; font-weight: 700; letter-spacing: .19em; color: var(--muted); margin-bottom: 9px; }
+.hero h1 { font-size: 28px; line-height: 1.4; font-weight: 800; letter-spacing: -.065em; }
+.hero .sub { font-size: 11.5px; color: var(--muted); line-height: 1.85; margin-top: 10px; }
+.shoprow { background: var(--green); color: var(--white); position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 19px 17px; border-radius: 12px; }
+.shoprow::after { content: ""; position: absolute; top: -55px; right: -29px; width: 170px; height: 170px; border: 1px solid rgba(216,237,154,.17); border-radius: 50%; box-shadow: 0 0 0 17px rgba(216,237,154,.035), 0 0 0 35px rgba(216,237,154,.035); pointer-events: none; }
+.avatar { width: 49px; height: 49px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: var(--lime); color: var(--green); font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: 25px; font-weight: 700; }
+.shop-info { position: relative; z-index: 1; }
+.shoprow .nm { font-size: 18px; font-weight: 700; letter-spacing: .035em; }
+.shoprow .pl { font-size: 10.5px; color: #C2D0C5; margin-top: 3px; }
+.shop-icon { margin-left: auto; color: var(--lime); z-index: 1; }
+.shop-icon .icon { width: 26px; height: 26px; stroke-width: 1.3; }
+.body { padding: 0 20px; }
+.section-heading { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 4px 13px; margin-top: 32px; margin-bottom: 15px; border-bottom: 1px solid var(--ink); }
+.sec-title { font-size: 21px; font-weight: 800; letter-spacing: -.055em; line-height: 1.3; }
+.section-en { display: block; margin-bottom: 6px; font-size: 9px; line-height: 1.2; font-weight: 700; letter-spacing: .16em; color: var(--muted); }
+.section-number { font-size: 30px; font-weight: 300; letter-spacing: -.075em; line-height: 1; color: var(--green); font-variant-numeric: tabular-nums; }
+.card { position: relative; border-radius: 12px; overflow: hidden; background: var(--white); border: 1px solid var(--line); margin-bottom: 15px; }
+.card .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+.pill .icon { width: 17px; height: 17px; stroke-width: 1.8; }
+.card h2 { font-size: 21px; font-weight: 800; letter-spacing: -.045em; line-height: 1.35; overflow-wrap: anywhere; }
+.card-body { padding: 17px; }
+.rows { display: grid; gap: 9px; font-size: 12.5px; line-height: 1.7; margin-top: 17px; }
+.data-row { display: grid; grid-template-columns: 47px minmax(0, 1fr); align-items: baseline; gap: 8px; }
+.k { color: var(--muted); font-size: 11px; font-weight: 500; }
+.v { color: var(--ink); overflow-wrap: anywhere; }
+.v b { font-weight: 700; }
+.rows .time { white-space: nowrap; font-size: 11px; color: var(--muted); }
+/* CARD 01 出店決定 */
+.booked-card { background: #EDF2E8; border: 1px solid #CDD9C7; }
+.booked-header { padding: 15px 17px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed #B7C7B1; }
+.p-booked { color: var(--green); }
+.status-check { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--green); color: var(--lime); }
+.status-check .icon { width: 15px; height: 15px; stroke-width: 2.2; }
+.card-index { font-size: 10px; letter-spacing: .14em; font-weight: 700; color: #72866C; }
+.booked-card .card-body { padding: 19px 17px 18px; }
+.booked-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+.date-tile { flex-shrink: 0; width: 60px; text-align: center; border-left: 1px solid #CCD8C6; padding-left: 9px; color: var(--green); }
+.date-tile .month { display: block; font-size: 10px; letter-spacing: .08em; font-weight: 700; }
+.date-tile strong { display: block; font-size: 39px; line-height: 1.05; letter-spacing: -.075em; font-weight: 700; }
+.date-tile .weekday { font-size: 10px; font-weight: 600; }
+.booked-card h2 { padding-top: 5px; max-width: 230px; font-size: 23px; }
+.booked-note { padding: 12px 17px 13px; border-top: 1px solid #D6DFD1; background: #E3ECDE; font-size: 11.5px; line-height: 1.75; display: grid; grid-template-columns: 47px 1fr; gap: 8px; }
+/* CARD 02 申込できます */
+.open-card { border-top: 3px solid var(--green); }
+.open-card .card-body { padding: 16px 17px 18px; }
+.p-open { color: var(--green); background: var(--lime); padding: 7px 9px; border-radius: 5px; }
+.deadline { display: flex; align-items: baseline; gap: 4px; color: var(--orange); white-space: nowrap; }
+.dday { font-size: 10px; font-weight: 700; }
+.deadline strong { font-size: 30px; font-weight: 750; line-height: 1; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
+.open-card h2 { margin-top: 20px; font-size: 22px; }
+.open-card .rows { margin-top: 19px; }
+.fee-value { font-weight: 700; color: var(--green); }
+.cta { display: flex; align-items: center; justify-content: space-between; min-height: 50px; width: 100%; padding: 13px 15px; border: 0; border-radius: 7px; background: var(--green); color: var(--white); font-size: 12.5px; font-weight: 700; line-height: 1.5; transition: opacity .15s, transform .15s; }
+.cta:hover { opacity: .9; }
+.cta:active { transform: scale(.985); }
+.cta .icon { width: 18px; height: 18px; }
+.open-card .cta { margin-top: 21px; }
+/* CARD 03 主催者確認中 */
+.check-card { background: #F0EEE5; border: 1px dashed #C9CCBE; padding: 18px 17px; }
+.check-card .top { justify-content: flex-start; gap: 8px; }
+.p-check { color: #79663F; }
+.check-card h2 { margin-top: 14px; font-size: 17px; letter-spacing: -.035em; }
+.check-card .rows { display: block; color: #686D60; font-size: 12px; line-height: 1.9; margin-top: 8px; padding-right: 36px; }
+.mini-radar { position: absolute; width: 56px; height: 56px; right: 13px; bottom: 16px; color: #8B9B76; opacity: .48; }
+/* 私の条件 */
+.conditions-heading { margin-top: 34px; }
+.conditions-card { padding: 16px 0 0; border: none; border-radius: 0; background: transparent; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 1px; }
+.chips span { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; background: #E7EADF; color: #414E3E; border: 1px solid #D8DDD0; border-radius: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+.chips .region { background: var(--green); color: var(--white); border-color: var(--green); }
+.chips .icon { width: 14px; height: 14px; stroke-width: 1.8; flex-shrink: 0; }
+.cta.ghost { background: transparent; color: var(--green); border: 1px solid #B6C0AF; margin-top: 19px; }
+.foot-note { border-top: 1px solid var(--line); margin-top: 25px; padding: 17px 3px 5px; font-size: 10px; color: var(--muted); line-height: 1.9; }
+/* 下部タブバー */
+.tabbar { position: fixed; z-index: 20; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; display: flex; padding: 9px 13px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(250,251,247,.97); border-top: 1px solid #DCE1D6; box-shadow: 0 -5px 24px rgba(29,52,35,.035); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.tab { flex: 1; min-width: 0; min-height: 57px; border: none; background: transparent; color: #7D8578; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 5px; font-size: 9px; font-weight: 600; white-space: nowrap; }
+.tab-icon { display: grid; place-items: center; width: 46px; height: 30px; border-radius: 7px; }
+.tab .icon { width: 22px; height: 22px; stroke-width: 1.6; }
+.tab.on { color: var(--green); font-weight: 800; }
+.tab.on .tab-icon { background: var(--lime); }
+.tab.on .icon { stroke-width: 1.9; }
+.reveal { animation: reveal .35s ease-out both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 360px) {
+  .hero { padding-left: 18px; padding-right: 18px; }
+  .body { padding-left: 14px; padding-right: 14px; }
+  .login-hero, .login-form { padding-left: 22px; padding-right: 22px; }
+  .hero-top .demo-tag { font-size: 8px; }
+  .open-card h2 { font-size: 20px; }
+  .booked-card h2 { font-size: 21px; }
+  .shoprow .nm { font-size: 16px; }
+  .deadline strong { font-size: 26px; }
+  .dday { font-size: 9px; }
+}
+/* MVP additions: v3 palette and card grammar retained */
+.login-error { color: var(--orange); font-size: 12px; margin-top: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.login-button:disabled { opacity: .65; cursor: wait; }
+.shop-info { min-width: 0; overflow-wrap: anywhere; }
+.logout { border: 1px solid #B6C0AF; color: var(--green); background: transparent; border-radius: 6px; font-size: 11px; font-weight: 700; padding: 8px 10px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 15px; }
+.filter { border: 1px solid var(--line); background: var(--white); color: var(--green); border-radius: 5px; font-size: 11px; padding: 7px 10px; font-weight: 700; }
+.filter.active { background: var(--green); color: var(--white); border-color: var(--green); }
+.applied-card { background: #F2F5F5; border-color: #CDDADC; }
+.applied-card .booked-header { border-color: #C2D2D4; }
+.p-applied { color: #3D636C; }
+.applied-card .status-check { background: #3D636C; color: white; }
+.applied-card h2 { margin-bottom: 8px; }
+.check-card .rows { display: grid; padding-right: 0; }
+.check-card .mini-radar { top: 12px; bottom: auto; opacity: .25; width: 40px; height: 40px; }
+.card .note { white-space: pre-wrap; }
+.deadline { white-space: normal; flex-wrap: wrap; justify-content: flex-end; text-align: right; }
+.deadline.normal { color: var(--muted); }
+.deadline.urgent { background: var(--orange-light); border-radius: 5px; padding: 5px 7px; }
+.deadline-text { color: var(--orange); font-weight: 800; }
+.empty-state { border: 1px dashed #C9CCBE; padding: 23px 17px; border-radius: 10px; font-size: 13px; color: var(--muted); background: #F0EEE5; }
+.updated { font-size: 10px; color: var(--muted); margin-top: 14px; }
+#conditions, #supportNote, #information { scroll-margin-top: 15px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><path d="M12 12 19 5"/><circle cx="17" cy="16" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12 s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10 5.7a11 11 0 0 1 2-.2 c6.5 0 10 6.5 10 6.5a14 14 0 0 1-3 3.7 M6 6.8A16 16 0 0 0 2 12s3.5 6.5 10 6.5 a10 10 0 0 0 4-.8"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M21 10h-5a2 2 0 0 0 0 4h5"/><circle cx="16" cy="12" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 5h12v13H3zM15 10h4l3 4v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 17h2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4 a1 1 0 0 1-1-1Z"/><path d="M9 21v-7h6v7"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="m8.5 13 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4 l1.3-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2 c-1 .7-1.5 1.3-1.5 2.5"/><circle cx="12" cy="16" r=".7" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<div class="phone">
+  <div id="loginView">
+    <header class="login-hero">
+      <svg class="radar-art" viewBox="0 0 300 300" fill="none" aria-hidden="true">
+        <circle cx="150" cy="150" r="132" stroke="currentColor" opacity=".20"/>
+        <circle cx="150" cy="150" r="104" stroke="currentColor" opacity=".24"/>
+        <circle cx="150" cy="150" r="76" stroke="currentColor" opacity=".30"/>
+        <circle cx="150" cy="150" r="48" stroke="currentColor" opacity=".40"/>
+        <path d="M18 150H282M150 18V282" stroke="currentColor" opacity=".14"/>
+        <path d="M150 150 150 18 A132 132 0 0 1 264.3 84Z" fill="currentColor" opacity=".08"/>
+        <path d="M150 150 244 56" stroke="currentColor" stroke-width="1.8" opacity=".7"/>
+        <circle cx="150" cy="150" r="4" fill="currentColor"/>
+        <circle cx="103" cy="88" r="3.5" fill="currentColor"/>
+        <circle cx="103" cy="88" r="9" stroke="currentColor" opacity=".35"/>
+        <circle cx="202" cy="213" r="3" fill="currentColor" opacity=".7"/>
+        <circle cx="81" cy="179" r="2.5" fill="currentColor" opacity=".65"/>
+      </svg>
+      <div class="login-top">
+        <div class="brand">
+          <span class="brand-mark"><svg class="icon"><use href="#i-radar"/></svg></span>
+          SHUTTEN RADAR
+        </div>
+        <span class="login-index">MEMBER'S</span>
+      </div>
+      <div class="login-copy">
+        <h1>出店レーダー</h1>
+        <p>会員ページへようこそ。<br>あなたに合う募集だけが、ここに並びます。</p>
+        <span class="demo-tag">会員専用 / β</span>
+      </div>
+    </header>
+    <form class="login-form" id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="shopId">店舗ID</label>
+        <div class="input-wrap">
+          <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>
+          <input id="shopId" type="text" placeholder="店舗IDを入力" required maxlength="128" autocomplete="username" autocapitalize="none" spellcheck="false">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="password">パスコード</label>
+        <div class="input-wrap">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <input id="password" type="password" placeholder="••••••••" required maxlength="256" autocomplete="current-password">
+          <button type="button" class="password-toggle" id="passwordToggle" aria-label="パスコードを表示" aria-pressed="false">
+            <svg class="icon" aria-hidden="true"><use id="passwordIcon" href="#i-eye"/></svg>
+          </button>
+        </div>
+      </div>
+      <button type="submit" class="login-button" id="loginButton" disabled>
+        <span>ログイン</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <p id="loginError" class="login-error" role="alert" hidden></p>
+      <p class="login-note">事務局からお渡しした店舗IDとパスコードを入力してください。共有端末では、利用後に必ずログアウトしてください。</p>
+    <noscript><p class="login-error">JavaScriptを有効にしてください。</p></noscript>
+    </form>
+    <footer class="login-footer">
+      <span>SHUTTEN RADAR</span>
+      <span>MEMBER PORTAL / β</span>
+    </footer>
+  </div>
+
+  <div id="mainView" class="hidden">
+    <header class="hero" id="homeTop">
+      <div class="hero-top">
+        <div class="brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-radar"/></svg></span><div class="brand-word">SHUTTEN RADAR<small>MEMBER PORTAL</small></div></div>
+        <button type="button" class="logout" id="logout">ログアウト</button>
+      </div>
+      <div class="greeting">
+        <div class="greeting-en">YOUR DASHBOARD</div>
+        <h1 id="mainHeading" tabindex="-1">おつかれさまです</h1>
+        <p class="sub">あなたのお店への案内を表示しています。<br>主催者確認中の案件は、募集・出店が確定していません。</p>
+      </div>
+      <div class="shoprow">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div class="shop-info"><div class="nm" id="shopName"></div><div class="pl" id="shopLabel"></div></div>
+        <div class="shop-icon"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg></div>
+      </div>
+      <p class="updated" id="updated"></p>
+    </header>
+    <main class="body">
+      <section id="information">
+        <div class="section-heading"><div><span class="section-en">FOR YOU</span><h2 class="sec-title">私への案内</h2></div><span class="section-number" id="caseCount" aria-live="polite">00</span></div>
+        <div class="filters" aria-label="案内の絞り込み">
+          <button type="button" class="filter active" data-filter="all" aria-pressed="true">すべて</button>
+          <button type="button" class="filter" data-filter="results" aria-pressed="false">申込・結果</button>
+        </div>
+        <div id="caseList"></div>
+      </section>
+      <section id="conditions">
+        <div class="section-heading conditions-heading"><div><span class="section-en">PREFERENCES</span><h2 class="sec-title">私の条件</h2></div><svg class="icon" style="color:var(--green)" aria-hidden="true"><use href="#i-sliders"/></svg></div>
+        <div class="card conditions-card"><p class="empty-state">登録条件の表示・変更はこのβ版の対象外です。条件の確認・変更は事務局へご連絡ください。</p></div>
+      </section>
+      <p class="foot-note" id="supportNote">出店レーダー｜申込と契約は、店舗様と主催者様のあいだで直接行っていただきます。出店をお約束するものではありません。<br>申込結果・条件変更・パスコードに関するお問い合わせは、事務局との既存の連絡手段をご利用ください。</p>
+    </main>
+    <nav class="tabbar" aria-label="メインナビゲーション">
+      <button type="button" class="tab on" data-target="homeTop" aria-current="location"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>案内</button>
+      <button type="button" class="tab" data-target="information"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg></span>申込・結果</button>
+      <button type="button" class="tab" data-target="conditions"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg></span>私の条件</button>
+      <button type="button" class="tab" data-target="supportNote"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></span>サポート</button>
+    </nav>
+  </div>
+</div>
+<script id="encryptedData" type="application/json">{"version":1,"iterations":600000,"lookup_salt":"392d2b79c6f6647ba0329a93babee292","records":{"32b8e8dcd6196d0f384c5154e943dbc92619e44ed690cf7592688599017f0166":{"salt":"St9ENkn3QA0xCP7sBA5T6A==","iv":"rO682lWXMlEuB92e","ciphertext":"3rSnFWfI6CrdPl/MMLqjT4QGfKGm15+fHewNWvjpERSA1FdQxorTpiyuGQLaaWZzKEUy4HduC8HDvPkd/4Qj3cgDV80/o0la0gAo7Qa838Q+BSSJZge7Il+EyY8O06+YTwTEL72ZGlYu9LgtXpDtw97h3ZLE/pYNIdz8iDX8OIGfKdSltcGhNmZmW5ZwH0qTmgabnJ5Yt7b46WeaenTxVU/3S1RN2GVpbKOer9MmuLg84HXNPKCv4UD0vW5kOwj4MN6uK4dCJCGSGYzdI4MIIuVJs+186r9Tt4iWjyXvCqSw8OE5Uv8IK46sf0KhhO1VOF7CVbMOC4VD2Z/OcsTWrVIuc5hpYQ3vPK4C5m7Zu6bGwsCJzdZ1nk2xjWOVqb/ylg+Gu9tDu4DHpm6sDSeluFqymE0/kYM8rUNYx9BY1I4ugi4TEiCKJY2rw9z5DZl7YIRK0Sd8uWvGdGPak4N293MD+Kbuwh7cYnb5mqYfPHil5tTdEIADIlTksv7oyeoX+KnuGsITTkD3x4V3tuggxnbocbiXEz7rsJ5RnY1kW7TNsJmcVXU="},"215faaf1debb6f6e15aa78f991e381f780fcf9d09664e3cd4881dac84ab338c9":{"salt":"jT8S2RwE4iPmHIl7BPYkCQ==","iv":"TO9Q6qO/I3fVXF3C","ciphertext":"ihqhnts+rGrQDor5xXzKnWsYMWw32WzzelpG80M/r1OZ6dpuf6MpuFiS6nJY8eqMg2UKbqT79QAq+np7s9QLSsMGC9Hg0yS+7PEzh0KRuRtFCRW+mIGOwMKKiSB/S/A3V3KQwPuDh/F6aj0bGsRR6Tu5LLN0xtBa55hxa7+uIpDWZ0tzw90vB/GFsnM2+ndfKaPQwjCBkmyVnQ0GSH65pFUoXM6F2eTn4M/DZQ8foF7vVZG9daEzpl6596pB7ZlbFps7CmfUy1vNnQhzkXaPWJ2ZQvomnAvgD9PZneSmeOo/u6nl5DVDsRwY3LowthY2rRUB4/9akRllypcmmNyY8CKDK4eUiQt0ggNv3IPASVCdIEJsbX/tkCHR6VYW0nqalNq7lUzM7lAccQJDpTCVDs/KS4ICh+PXET+D8eZSOhh7n3M3LSB1B0Y2oPtILw4Q/vUdK0MGsa3tHFDVljSHCMh1H7VmfPYZHIBh7nKtJ1WtkJ/QXbQVnzmjFWfilMRNdLYVLpofuYBGj8ktDZ5+OJchKIkznohch7rY39oj9eMuY4Lg+c/SHG/Da+l+7O8AohZmLTf15pTGNnwljCIf9A+tTy3uHuvmNnRloX+vPEFN1zHWUTv7kvOkf1wrJthbLv4Ixwv4kTGuKzeIkhPk31mtqIPpFnUi/CpbPP/T2dbsxz4z0j/vOWwA6q4ci/1kdvn2QUJObojNHnfK8bndDhp4YuAKxvYHvaDMC9D3ZVW2BNKngj6qBwDMpS9yGir9ycwTesj5jxcqkG959ckwtNKAIM7kS/6EEIzivi/MyfCGo85wc0S69+M2f9VerGNzqOJa6cmEiylBUBV4VeCpBfKELs9h7xsho7xJCaffZgri2n2e6c31ZQ6iPJb5vP/2z+eVkaXo+lGmSMGGxaOTCm1zkEk9zV3UyCc="},"506e3b26f23d3049aa68a5ffdf9f3f36b6854e90c87b139bd0d0ab5bfe671b04":{"salt":"946y0GTlc9nvH/B/JOLUVA==","iv":"JhAKPRzRnTeyZbHq","ciphertext":"TvR1jytGZoPB6adKozlMlHP+v0OQO2n6nUSQMKuZHRCyPlC/y9dBxzuSmpphfiV2bTtc/bBh4ju7/rx1YSF8X9pIE27ylRlCSpYHKxJk/Li4prmmx0xCB1hXAF0vW3I4c/TtnQnTl1m12JKriPSrf+wQ+ZsniqKAjcaHfUvj2+wr1VABGDK2XR0+G1MwyEUwMjCNXdGZjREkMtkwol8W6v36CUnLJY/KSfdRI+/CFA+CKT3bwDIv/ibY8YYBP46u2MHm2sNXtG7mQYKGHE98KQQ22heUKzAL9wqcgvis1BT0hXm8JOAweHwdnmXbvso04XFGJjYLgaI7UZJ+j3HlioJmFNHkmxL4nNNIngkt++7BU7HrItxmwiNZF9nOYQIQu78CQDNJ1NMCE5w8JIcOx/7Fq0gsRYfConDu/rlLbW2/tesipwKSLrScbpck/W8OceJafJKEwVDMIZ+SWbJGWeik0oR5zYH09mhLTc4iFg4KngzF0W6yUW6SW/ufBC2Gk/V+a6usmod2pwPgFuz7bT93O5UxucIHIN4c1s1HAn9DfkZl1ggliWUoN0BhbVP/4AvBISwkonGKeTaGwoLmArfgq2Ia/bEbdfQHCedd/rDtep18yT91y3keqcs5ypJ2s/CiMBWUwsXceFFI4kn6B7Ke/QAoHFse8/vKGi943qfDnR9pZjrXjkL+mY5qCJACOVQj+BqfEvXE4f0nFqPglXIVt0tlbvQc6pQPSHEY/Zks1Y9VjUX9UPjlOXqJGM/A6KYhDn8tf70OINNpywRNSloMgNYa+TBCre+DsVWUJWA6feXZ/pi5fb7JOTDJ/0rpF4S0erdC"},"fef80f8f5bd2579fd21c86c27b5d8827b958e2bb156794256a63410660660536":{"salt":"0fBZSCpPfi6UMQtFy5WFcg==","iv":"m+/BHQMriNL4W90f","ciphertext":"pX0dTWCf48W/TwryshEAJAQ0n8HLvUbPye5Ehw/cPzhvJjPzVDlNOPbM1I8kUiu9ajuDs5D5Hi2FgZUGmhxVu5zY04mFzLc0teKk/KucbInwndr7NeA3nGqPgyzzioNbxtT0gsg65fnnJpt77T4JjOe3Ja+z/J+GjS4WlfmJ9RSI9tMJEMjcb4zMDlvNE8RAp2Xh9PG7zk7N4fR3bCLm0U1R9D3mYr1nW6x0DxUfFEO4O+ZRXypJ3rdtSelaEBhjLje/5/wSeETqD/B3YCBW0I6AKhhgi3sMHbRIF+z2l1pMUpGT24qvgu2GVClsQ+3yZm8y++OG9pXy9JX6/8U1Y0jTOI4kXoxA7er7vhbuifr4ibxhAdCg+gqVEQHHerp0/kXXzLPzVfL1rohbdNgkEPILsxYHQhLDOgG2EpsNuYwWYyGV058vumhxWBLXO1yqw13VeOOtsxt8odi7PRtZ63NsTs8aF1L1N+n0xB9xne0xMwDqeAnrp/2IxcC7hmgEze1Zt4jyb4clQxmhNXGGl6hu/weIBEmmGa9ykVlKNlnwKocBemkWuP1ymwrdtO4VE2snYMkngcHikqMvj3CEU/LLMA4Mwf092SrHf4Sh1++CM2yvaEVfOSJ7qO1afGFrmMn7QfQEBx9HsTHJW+PzyZzzqhUKOttiQy5wPnpHXmXx6OqbS6tZzW9iZYuObPi2MdRmB0idCNvWVVF1tlcBwfF9OADvU4P27TndEdZm9EvKuLuPH3ZXMMjqjPJ7wWMytK4lnrqU7NWjX/IDzQov6kICliKQV6vAtdkfl0l3IerQR+0UCCszAI5OwyJOJZbIaeMVvzftxbB4BtZ4IJm2JnCJmCwWY4RwDQeAOLiZ6TZMzY3bniajCWr+wGpmw6DKpGtH5l0pgO0w6xsAeyC8vr0dRSZNUuhFGqlbTJu4rnZ4vs3qJGMDexRqtdtDnFltrvy1XFK/qwwahX0FzNIv1bGke8ie/CJmtNTgpPr7wvcML9Zw1D7WDTmrsxiyzePo3VLTYPJNkexfKOdn6ZS61H0gheh4uxkb4XhOn3FX4ijEYfGcpXsW3dwD5ZfHcRVSzBL8j8qFKkx/WhOaJm8TffeHHA=="},"8867cb20d8ba56e7a7aa23dfed14af3d437e7df6232b45f0daefd20a1a647fe5":{"salt":"hP4fTx3jN4x1JDpESxN9tw==","iv":"69lYNQSEImT65yRT","ciphertext":"h+DDIbtQkCxL6+GivkZj2G6axq7ELXjHw9mBu3bjyOfCK8CzEbRfaB9ZKFbNUhHId+T7wVZ/tn71f7LF7DvwnoTX6/jqmNLLpkjlKvV4ELzkyNnp1c/Yf80U6BP6KbNACQDLlLMnTiSDziXw2q37orOnuagdVSI5kJGDHt0kEQlnoVMFkyZUq77xvjCvZ61OmvDbeaOljjhVL4SACTo1/KmSu7oecEL8IweF7qNwolZQ8l3gXAmCBz96T5+iPkpEDX5/4Fz6wT1xvcy+HmyFo9tWsGUeLh7fDmYon5ElnPLNyr2LhdDl1sLcy8efCbAKLil5vUTmPCl3n0glRppmr5Ha9hMF+fVTGxBhpQ3N/HvkgPwwa6/g2TKKyv2iD0ldISXvpgSjcQ8Okgu8HdZcccbxo2jyYDZyaq4dkzIqlaZS0qST/AHAQ+CnFC8gCNBqqe8rVabTyBX3+Irpn/lBpxym+eQmVtQpvDaf2GWHFc6+KsmdRsIkGpOI6XdT8efa1UBqsjEIdw=="},"169a1a665e51b7a34a5d759c96319f02d24d1df2e67412fbff2718a5546859f5":{"salt":"2lhMmSTBFEgctRA4wOgAOA==","iv":"wZTlKSy5e7MTUNT2","ciphertext":"UVwgM2hurx1hkgJDSN6rjQU1wcu5V2ixNUp7iI4g0XPD+638acqb2FXhDVqKWaF/e8tsvGq68xIopt7/4sWqLxSDIWGkfM4kNPQLAR36rSy20ir8BX3SpNbo1J6ftPQ9Vj6LpwBB8PlFKRJOhn0xBtGMlhQqYtY+YPpJ0o7jYAcetx8="},"b0e10a35890d4827b51eadbeec6da234b5bb59576c033257871ef86057ae2ad7":{"salt":"dGB5eLwIvI648qsEn88KRg==","iv":"emCJr3pP5Jx1jsyw","ciphertext":"F/wF0Dr4c1YsxoMgpuDHkYf2idgsdXG5KdqT9VR/Co2N9YSnD6akFEkyBSIrE06ZODND7y14sm12mlmV9N3k+35zkpJ37bkErQbdI92p/dBubAKSzRbFYvtvoAqRpfvlTwJPoQWW"},"1e0981fcd10772986b28d60e8ecf64313fb0a6922586c7c0711d1abb329e1018":{"salt":"K372axmihpiihoU0fgUL8Q==","iv":"tjH/DNcviUDs+e+O","ciphertext":"YHEnU2Lv+a5UtuIneEcQojibNGOur3SS09cqgtXG6H1r5E0TC3l5gZmG++DRzP/RsHHnStOvHOFPOttln+OEueXa5/uYx5IOCAW7TdmA9tUEvhM1AanyhrGYUO/SfEhJy+Zfz7/1QJ6vyFdJ4jbfk9mzm6rwzs1KLdfdlOq8EZTD3Dx7He3ElT8CqMuplSd5OK/F56MSg4fk3G9aZek5ZwuyUSvWtotwBfEp9WwvDNevo7KewkEUGanqgGaUwCf6OgL4joRuFOeGMlZtUPrjvW/yQiWzBJp7j2pynA2WkhZsXUtfZ9Kv2ML2BgsEXKyqZfKzfr+0/cnPNp5/BHNX2N23mVxfT/oQQYUddr1eZ8Bi3k9L2WexpASQE1gj6tjKULJxLkseitNiuE3Tczfa54yHA/nMp8dwo4smOuxtGNW42c6qA57+8klK0HZ//wvcLt46wGgVs58rmzSNTlLGu7HulPdiyg=="},"77291f65e32f0d6593428b42ec381aad3f5b7f82b933c1f11443948c1a74884d":{"salt":"raOp7IjR+Q0CzWSqIjdXaw==","iv":"kCdOOsxntb9ljc91","ciphertext":"OF4fHJPWESQgHfdjLbN5rPbtmgtajN1xOuQpY7Y810stTFU+VZaQ6y5dcL6U2TT9ecAcJUg1n8MVn+3gosYHOdq4wwQ0dpsBnepoNlCl93Q4SZHOeJLnxSeNOJzIkYG05JSGWzC3wE9921ToUjCnwVBCrhRzkUKQcW/xg9eupql5vg9ts3gm1KnFnXyaeX+9tTsvwql7lpaecUVhLwshLv+mMJJkq+PrnFSUYCX3R6rxyuzGMFRajl2SDux2C72Tf9rAhOPsnNrTpdG0g5pp00yeGWeM6OSBVamxPL1kdCuk4OG4hSKL+X6C38zOA2FkdgD54BHuYV4C+gqK9tFLrF461mjpEkyHj+EeWTmDJQfIZX39STJaKD8RuqXutdg9lromn4x8otsjei4tRUmR38UZs4uijTcaprHagZQquopqa5g/yjQSCeLGt7s52EUx3Jd3RzEzPYXlsVIxlePGpiqoDnjFzQmDBL4cUX3m"},"0b61f659a78685652f83c3421cb403f66ba930cf88e040e2dd3b6c4ba134750b":{"salt":"AlEUQpBGuKjCJw8i7LfYwQ==","iv":"2WYanSV4UvcSsIID","ciphertext":"CzOvlL5HXjOybULEvliKi5TeRIzha4Fc1OocAfP7yEwHwL2wJ8InCGHyPMx/SiJEFsT0Helm0XgjM0GCDi0xATCZPnOWd2sUD6CO7C44X7oF0phs42c5Md5YwJwsdDvW8JRZicfsKcNhhyg8c3ecijSEpDD0MCtrKa5DCXOY6iKuoZF+pJU001IFfWpw+END1+AsUN71Tb4vL7y6Mil8OdZmg8xCdL29OxpDzo6C2PJAWow5EOfbWutiYxSMmtvbV5OLCu81LzDVh6FIE0+HPfAoFxp4LVIItwFXl9nQl+NP03xwnIbGd/or9LLaxwSNt2hwSla9r7JHq5tYtKrTcKAIUBdb62EhJR2INf/O0/2QLHk/ntFOY4aiCGCrzCrpC+pzyT5yugM365toQS3HXQZhWzmFFw9d5mir4MlsBLyghKRUmg3Sy7EhGyrc5L+3/kkRYxsuJHifUi7IPaVGWKWf8AtYuTB0ZFN9PocvNTqRD2dvTqGhswKQUNHoBr8k0eeZ4fPhc2mRMpaPdI4bDvM3+zkvMQ6/7aFDKCcAvUHOCYbGom1rvGUTwRPOtvphhJVoCSiNWIKEoOkCl8hVO7L6IlERgh+yB1z6t/by5LtSIb0if3vn2hIYWkKC+3JvV61GW9ZrtQVfHARDw98qKvZCa7T2xGmsoWeeXbk/XyV4eqjaBqOE/+bTFgIchjsKL87FiLnmmmNTbtcvdrLvn/CoAMMBagbrhxKmWddL9H6d1Hs+Y9SBe8XM4g6MsJEb7jIkgghvT6fADiRXHg=="},"89d1dcaec91f9b50f1a5f8a4744b567a434df6faba6ae6b6576bb2b2a7557b51":{"salt":"gsJS1/sbpXcALDfS78+mFg==","iv":"B3MlzvWXRdv64zpq","ciphertext":"qgpg/WLbDsRWuAFEFGD2KlsmQVUZVDIO+2f/q/FgqNguQUpSkJ9SCj1tw0Qux1w2cUxIk2x/4LfhQxGzaYuVa5miqptiT0cH6Z3VKcn4AcoCzjmrBUlez6whc36HlyNp9ye+acQYfw5scwRKztpamx17IBVnNd0QZDT4s1PIUkQhi5woMJL8OYNP8cbrRWNs4/1Bxi3meqq+0/6kg9Uzl1YjQ91Girj3e1pxBvK+e86bv6UaVOTkN13j+7/rOIIIQ6nqvXJo3N0ONjAQZrF7Kwl9tgjNf0qDjE4Y8Pg0eWeoxQ9JN6PeXd9wzZl2vUe5e4j2vhLRr+JQKTD9ALuRoS2m4oUAs75AAXx6kGyIJG75l/JR3+JgLN/loNAdmMjjW3y2MpPhVdWPgn++0EjPWPVWZ82JxhE4EAaK+YAxNe4vWRz/gJE="},"77178c03d4989d408393d612a93db9f27d08f97bd2d670bb22212712090a8b00":{"salt":"VAsWh/JHg6WwBnHpxsuh1Q==","iv":"pwRr8ghQH7B9yUEV","ciphertext":"XfOqRd9z/BsNS0Elbg56QwowdjsdAixOwT1M/KzAyYe8jXGqF1qyo4XN1KfiE5X8t9o+8vXYlRJ9HALjRnX0I9UfREvGhj2bs3GFe5Su1g6PQae1hiBsnjZTI7DIL8cTj4/cUlcA/AgbXyQYgOvb"},"e44299f651b9f967d85d13ddb809c8cf76c217f7a843303e98998fc62e98e3d2":{"salt":"55D3X+c5pPH+TMkMALpllw==","iv":"5a+oB18oFW93GPE8","ciphertext":"AJp0H9iJQHoOTOGPWNzZdDvAClxcODcG6sNIC43cfqL5we/ba5xYYIj6fIUbJZoDSbaGyvwtrTEwk7RtktSU08hUh0k3zt3cFK6ONjD0GkfHYJjsMQdAWS4/Ajsy+gY0MkWhsOfw9W23T48e3Xn6KooEPMopJnXJL2XsbbfpbR/BxztFIpaI"},"62e70baa125ffb3d44e913eca7f79e1fded25b0c70ab0873bdb98c6dce273c95":{"salt":"IPN/5KZxrm0pfRHOAsf4xA==","iv":"oa1clsDq8bDdEqF0","ciphertext":"Myh2EHV54yc0NjWvlyfGQdeh7HpZlCACqmo4KbDB1caAO1+RP6lu+1kEfPRtLKsFg38NFesWIaMXkyixPJtHgcv7vD8keQGVbhZv1IBXredgFZoXybgYeqrIsAZihbMgBBnegL1k1hxjIe0hRQYdShUj2FcoMQUhTm+s2w=="},"034342f4853c062df65c41e36d5b9363d828bcec70130845e8ae49cad8d30dbc":{"salt":"EqZvWhTx2O4/0jQhHJtBcA==","iv":"1AeJvx0dWGhnmGWu","ciphertext":"+jLIiggG8eQRDOE0CkzJj3c72SgRlcV/BSPDT2xmzSlwq5OWOvikm5erR0E9IlQ46ldgjEgVtDpz69khDud5NKB8DSCzj/nHg/7mvtlx1icTg7PByywi1bG3lkMwYmLnoDqDz9z3K4f17Ou4Vn6JFA=="},"887154934cae45d52bf9d4e7a86d5cd08a9a7d3ca5dafaae29745fe4a94cdfe5":{"salt":"8fBA63TFIGrfnBBRyrQwrA==","iv":"jTuNRJKwnMdbhKcH","ciphertext":"NW6D6Z3BSliPKeEYFsR8SkYyT62JQb+hyQjysyXfuntUSbTQgiKkxCSytitqwth4XE38BerRxAFOFTloatjRNKzWSHi39ZB5mZTpDOTafblAIjGuTyn8krkxoiOfo2kl3BRj1Xdk0hZ3M8WzQCB5mkw5/XaMoTY6EdDcoeVBoCCsxfVMRUc1Ugzb2dwFT3Vuh6M1871763GC1KperyA7S1jsHfwN/bSH5Y9yYTApcpxqAqQxOBJb6BlWXgsHZTx0zcdZeZKIbGYOcnJ8mdxZE+APTEVRzdm/LK0nKWiRVWXzMixVnhEjPfbU90IkXLehV7J8BqwHCjlT1LwAGPujcuOn5C7DFRD8Gd1DYjIOO+7kPPvS1Sc6oeU9i0Z07mJwEf4jgDs0UzVaSqLgeXr2p9hwTaGdH0bsvhkymYf0I1ikSmref46v99ts85xG5XoA1ZRSRVU8YBcyak84CgIP/aSeUwzPkJadWSEmNUVrOSmkOr4="},"5de69fe63afadac5237281437ea454788cacec519d473063e0b9c6af5e935f78":{"salt":"W4XG5oowbCF7Ku2DZ3l7Hg==","iv":"qofwkV1MF+JKT59D","ciphertext":"ZzKWwAzSdvf+TLbuzdxg4DWYNu/RRzCJ8jxT1bYR3as+/XIhb7BOwVzx637kpvx/gWn/0wBFbA+onRYtXb23SCxbZ7XLYkDTi/mfccr+Pb3FEZsJvmCLlpKjeEz989gUG+e65AsKhuoH+dRAuRLqBSJ/+CMCbkpYAyTUL6QPzcfNC8xcc94tY59MuPibX+92G/HBZ7axX6WOOncKxiPDOVZ9652j1FIBUOk/PkVOpuiDv3bwEDcwnZeLl+h0eHP8Bn2GA0OKP1fx8b76KBdRh4ISyG/NVjYdBO+LhI6B+wUmwvR/wkZ9eqDWb+ghSv0gpRxDfp1Ap09ztykH0VzXVp30l/UT8c2NKcICGt7Ajwtzi2iCFzi53tJ3Jeq9QHngwntr5+vcoQMuGNNdpflfvNJEjQZE6IyvJhSmyklDKoIEUfxOxFa8bb2H0/RrKRD1aGTLUee4w4doy24t9fSuzR3bqaLXyCZJMtFINM/KsqRdI6indb8CbeRJ5oxoO+YO7nQW3NLXVLTTyCyDmoukwz+DdBPqnqidI57/g0CUX5nt98fDHDQVS+3a1pvHHVwr7+4opWJKAfGBJs7NPLogV8+QNbVH2qb1lZAPB2oXocx3BOkSe7eQEL8UcFkinBXypdNHEC5PPKpIxwoaUcW251UbGRDnB1ORRJs5ZYUC+kYWpsqmSALkNeOu5uzhMSbRx9sQ8RdgzesJlHG5BnLFm8eTAd+k0/lH+HWEEwIH3Tp8rmWmFU+ZOyWlWwNq0lieOtmFTJ8l9uZE4LSpj7W6Kr0dPYH4iAw3ek/DkbELF5DR6N9a6APwxJXutikhaG2UqCep8lMEhTgGmxzRd0S/rjB/63SSbHosTE25nQ5trAt9Acy4cC+sEAAXjHl+vA21nCQFHjeTPzn4HBMQxw=="},"4c2cb42c107dc21012361c034305778722a4279a0c0dea9f37cd2dadf535a73f":{"salt":"J0KXJU+SGozYHCM2zy6Stw==","iv":"OWkv/LCR/AcNtoE6","ciphertext":"34Fat/pKc68eqWNMeuUjXAJ+Gg6kbjms/ceEWe8LpsIhYzZJhrDEcuW65L271tS/o8c8obfSaiwyjGa59qY5UGYl8iWldCPL/jHnn/L+Y1O6PnO/Iv8+U6y/WfF0YUxOQVT9agcGLAzGGI0j+EXfvR7GuXqT2sGDOtgMAXemHMTGPyP8yhPBCvq929Xo1FHMCf5XV3Vv4MBGm6DooruYOmeGmivNJNsbpkf2oX6dZgm2FssLY1OY9Y+aRht3FiwLuM4V570kAc6mYSX7BSNnwUwKQqdK/ZvvhTdPU9Z4lRONd68mLwytHuaSJOlfxisWJhzgfuVdBHsz0HwH+HE2aMzFp3ZYIR10C44KiOBnVGv4xr1pMYwIcbYOSmU7UZLCCPaJo2Rceh0b+xHK+aWHjZvLyxdnXNK7kCaXFVxd/QrrAqdGgIgGse/d3T+/Isp4cQnXR4YJoCbHu5GVPUvcFneoDM4YvyAfGX2V0KUatcZeMpWoh7qZzVQ60fpPBhXC3dwpnY2vsfYXzI/8xQE4ZLAeqzbKZngX4ZU8dQhzCwdz2FkxiFIpsethCC7IPFBt04LFNqokwPId29ZhyNjw2qJAWen5AECWD2h0oif6cSssIFpXQJkzDajpG7lmsmrr43x/nQO6cs9YaETZIGyu93KsegwQflczbV/0Fnbd7EQcisMOkAM2Gb7eCT3KkB6yBiRy4/0b8bfuR5PqzSQ+4cUxn6aB7lPcg5ejBEf3OigNsrRv+fTeZyfKC4rLTwtv+vMTASltXcwgjcQeDfk2O2IexI7BO04Pz2d/VN6GKEtp+yw1+Xxoxg2Q3sCiZ3J4C1C2609rIdMUSg=="},"e4d7856814972e209be3a8c108561b20984db8b7fea5d0ca862fb3c2d671870a":{"salt":"/TKoZ0N5YvNG0ypW9PnWqw==","iv":"GPBRPenYAYhWBrBH","ciphertext":"sQVTFB8KbXNM9Rc3nVm+GZQOSNJfa3PyPMR519i7tr5DinNMaQCZ4atwsu0mxRIUPIYoNht67j/CqFm7RK6EoHUP3g1JJO2Z1bObXs2VTYckMig7Etcci5ZiXCPuEkYXSiwPnudK6JRD8C0K3tVKiaT6LqIpi+eLUL24xAcAbwZ6ysV3qQ+LimVTSk3e/Yk5+ZaAJYczj53tjlNNh5GylXrJLajNdH//roKin+vBHSmYPOBn1Ti9YQXqavD0wbLj2Lcrd4trb4EdxFFZoFGban3Rt0DllVD+ANfZ1IKiYjVji0Ka2V1Ur09CMDl3P7nROiiVJrMAQ97kRa21moDpFW2VdpPE60iicrf3Zkq+UIVIX+bR2qA2n8/ycn5N33Q6gMWfDw9pSeArABJwd8D6NqvYo+8Pua3ceD+qwrfGzKLnJQ/4SMo2zoJyUI6DjCdqS1tYgeKkQkCp1FWsN9k4bliAA+Q="},"3c2f89bb2519f989a80c1ee69cfe78c6520d2d053505d5bda01c829772df3ed2":{"salt":"17/0Fv7NzNyIDc9MaigP+g==","iv":"JnTe6AJCnBiQhf9X","ciphertext":"2UOBL8zO2ITx/sErbwQ54B0Dzpihu9BiNR9O5ite/5kBkuT7kddZbCQRQZnO6fy8bR99Vd21Jl68iLmnylJ3Z29PoCBCA+2peqZSYUMKJ7jE6oA7xdOczNV5+JwosMsJKEsmRtQBm23nmvoMdA3JknXIZFCBE/2xabLHSTwxs/g34r0oC7Fx7BzDQbyQrg69CGMet/IfPLKUqzL5ja9wn0akNC63YrQEUuoEi/OJ/9r/g07m9moErycaj1Iy2qMTnC74xBUTCkWnhFNFnkrakIs4314vB9NMiVtASonOUt84hqbRi3vDgMZ+qjivHSZbr4NKjQwAAEWn/ClFHXL1MGbgAFvAf2GF+kD/S961kD/tLv1mUnkZSurxO90bnTqaVGKM0fEkyvfLAd0JwF4bqn6k3M+jTQqwP16P+qjiIEeP2+5oK1ZJDHTyA7kj7ZuOMCJGaO/Y44udV3aoqwy6eU/3IKsx8U0gvu4aQErBo6jz2CPyyVYkhZAzM3TSt6q94ZL3Q5wSwMBeT8O1EptAG8gMILgN6KuMPzCMiEW72O8raweqwQKHt8PecyD++giGex+IeR7FywRwiKcPI+lfOH6Tma0AMrKdGLUyCU8+g++9zfkOHJaj0aC7w/pe93I4XPe6NWifx6ErvtNRBpiWfjmYqwjcfQMXq1zPSniV9SBZA+yj1oQIQTh8WNrkRpnR/qxT2wTaqENhRHEfX1PPWIios6bK7CGl08zSCbzQSx0K+3tguwOuDRaFBbMr7bbv7NbhehxDt+3BVHpI/ZQDoTe7FCuyjemAC92Ut12V6VtWndhOTE8t7xGuCEYCONzdynPQ6OTJeieD3eNmv+6tQQq6ygZmSrlv8hmgPaQtcSBnwc8Oiwk0X9a/cbcbNobQflo+Qkfn95zv+agTyKFomWxjA1o2GZV14M3EQnwbJDB3NCkiFMWuM/IZbADnG92RL8vBEkRVKdTnStPOB0N6tXOgZ8WpQfhP2nZfHTGdmMU3sN8IN8yOyZYvPhmgxYUNexZGN0fw5ylXbnJ/080Ko0W3m+JAjCjo59qXap+v77Ok2xIXXS7Sq+8iuWqrjx5EI2omntwsV5+hcF3JDU8H4UC1f4YymBDpVNaR4q/WvTMOqRWCFHyFPRQqrXiMiEDMh86U1L5ngdLQ1A/l5vWg4L3G6eMC3VT/zcK31b1TGfY+WjsrxVdR6E9SwcypAA2nf9N0t0ZT97Q2fWhFnoC6XKW2rPJorrTC8p2hWT2a7sfd1WajqOejZwupx7i/7mPUrA=="}}}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const bundle = JSON.parse($("encryptedData").textContent);
+const enc = new TextEncoder();
+const b64 = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+const hex = bytes => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,"0")).join("");
+const loginView = $("loginView"), mainView = $("mainView"), form = $("loginForm");
+const password = $("password"), loginButton = $("loginButton"), error = $("loginError");
+let current = null, filter = "all", busy = false;
+const styles = {
+  "出店決定": ["booked-card", "p-booked", "i-check", "BOOKED"],
+  "申込済み": ["applied-card", "p-applied", "i-clipboard", "APPLIED"],
+  "案内済み": ["open-card", "p-open", "i-calendar", "INFORMED"],
+  "主催者確認中": ["check-card", "p-check", "i-clock", "CHECKING"]
+};
+function el(tag, cls, value) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (value !== undefined) n.textContent = value;
+  return n;
+}
+function icon(id) {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  n.setAttribute("class", "icon"); n.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS(n.namespaceURI, "use"); u.setAttribute("href", "#" + id); n.append(u); return n;
+}
+function row(label, value, cls="") {
+  const n=el("div","data-row"); n.append(el("span","k",label),el("span","v " + cls,value || "未設定")); return n;
+}
+function dateObject(s) { return new Date(s + "T00:00:00Z"); }
+function dateLabel(s) {
+  if (!s) return "未定";
+  return new Intl.DateTimeFormat("ja-JP", {timeZone:"UTC",year:"numeric",month:"long",day:"numeric",weekday:"short"}).format(dateObject(s));
+}
+function jstToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const get = type => parts.find(p => p.type === type).value;
+  return get("year")+"-"+get("month")+"-"+get("day");
+}
+function daysLeft(s) { return s ? Math.round((dateObject(s)-dateObject(jstToday()))/86400000) : null; }
+function deadlineBadge(c) {
+  if (c.status !== "案内済み" && c.status !== "主催者確認中") return null;
+  const d=daysLeft(c.deadline), n=el("div","deadline" + (d!==null && d<=7 ? " urgent" : " normal"));
+  if (d===null) n.append(el("span","dday","締切未定"));
+  else if (d<0) n.append(el("span","dday","締切経過"));
+  else if (d===0) n.append(el("span","dday","本日締切"));
+  else n.append(el("span","dday","締切まで あと"),el("strong","",String(d)),el("span","dday","日"));
+  return n;
+}
+function makeCard(c, index) {
+  const [cls,pillClass,symbol,english]=styles[c.status];
+  const article=el("article","card "+cls), body=el("div",cls==="check-card" ? "" : "card-body");
+  const header=el("div",(cls==="booked-card" || cls==="applied-card") ? "booked-header" : "top");
+  const pill=el("span","pill "+pillClass);
+  if (cls==="booked-card" || cls==="applied-card") { const check=el("span","status-check"); check.append(icon(symbol)); pill.append(check); }
+  else pill.append(icon(symbol));
+  pill.append(document.createTextNode(c.status)); header.append(pill);
+  if (cls==="booked-card" || cls==="applied-card") { header.append(el("span","card-index",String(index+1).padStart(2,"0")+" / "+english)); article.append(header); }
+  else { const badge=deadlineBadge(c); if(badge) header.append(badge); body.append(header); }
+  const heading=el("h2","",c.case_name);
+  if (cls==="booked-card" && c.event_date) {
+    const title=el("div","booked-title"), tile=el("div","date-tile"); tile.setAttribute("aria-hidden","true");
+    const dt=dateObject(c.event_date);
+    tile.append(el("span","month",new Intl.DateTimeFormat("en",{timeZone:"UTC",month:"short",year:"numeric"}).format(dt).toUpperCase()),el("strong","",String(dt.getUTCDate())),el("span","weekday",new Intl.DateTimeFormat("en",{timeZone:"UTC",weekday:"short"}).format(dt).toUpperCase()));
+    title.append(heading,tile); body.append(title);
+  } else body.append(heading);
+  const rows=el("div","rows"), d=daysLeft(c.deadline);
+  rows.append(row("日程",dateLabel(c.event_date)),row("場所",c.place),row("申込締切",dateLabel(c.deadline),d!==null && d<=7 && (c.status==="案内済み" || c.status==="主催者確認中") ? "deadline-text" : ""),row("出店料",c.fee,"fee-value"));
+  if (cls!=="booked-card") rows.append(row("備考",c.note || "—","note"));
+  body.append(rows); article.append(body);
+  if (cls==="booked-card") { const note=el("div","booked-note"); note.append(el("span","k","備考"),el("span","note",c.note || "—")); article.append(note); }
+  return article;
+}
+function renderCases() {
+  if (!current) return;
+  const list=$("caseList"); list.replaceChildren();
+  const order=Object.keys(styles);
+  const data=current.cases.filter(c=>filter==="all" || ["申込済み","出店決定"].includes(c.status)).sort((a,b)=>order.indexOf(a.status)-order.indexOf(b.status) || ((a.status==="案内済み" || a.status==="主催者確認中") ? (a.deadline || "9999").localeCompare(b.deadline || "9999") : (a.event_date || "9999").localeCompare(b.event_date || "9999")));
+  $("caseCount").textContent=String(data.length).padStart(2,"0"); $("caseCount").setAttribute("aria-label",`案内${data.length}件`);
+  if (!data.length) list.append(el("p","empty-state",filter==="all" ? "現在、ご案内中の案件はありません。" : "申込済み・出店決定の案件はありません。"));
+  data.forEach((c,i)=>list.append(makeCard(c,i)));
+  document.querySelectorAll(".filter").forEach(b=>{const active=b.dataset.filter===filter;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+}
+function setTab(target) {
+  document.querySelectorAll(".tab").forEach(b=>{const active=b.dataset.target===target;b.classList.toggle("on",active);if(active)b.setAttribute("aria-current","location");else b.removeAttribute("aria-current");});
+}
+function resetPasswordVisibility() {
+  password.type="password"; $("passwordIcon").setAttribute("href","#i-eye"); $("passwordToggle").setAttribute("aria-label","パスコードを表示"); $("passwordToggle").setAttribute("aria-pressed","false");
+}
+function fail(message) { error.textContent=message; error.hidden=false; }
+function clearError() { error.hidden=true; error.textContent=""; }
+function show(data) {
+  current=data; filter="all";
+  $("shopName").textContent=data.shop_name; $("avatar").textContent=Array.from(data.shop_name)[0] || "店";
+  $("shopLabel").textContent="店舗ID："+data.shop_id; $("updated").textContent="データ更新："+data.generated_at;
+  setTab("homeTop"); renderCases(); loginView.classList.add("hidden"); mainView.classList.remove("hidden"); mainView.classList.add("reveal");
+  window.scrollTo(0,0); $("mainHeading").focus({preventScroll:true});
+}
+function logout(focus=true) {
+  current=null; filter="all"; $("caseList").replaceChildren();
+  for (const id of ["shopName","avatar","shopLabel","updated"]) $(id).textContent="";
+  $("caseCount").textContent="00"; $("caseCount").removeAttribute("aria-label"); form.reset(); resetPasswordVisibility(); clearError();
+  mainView.classList.add("hidden"); mainView.classList.remove("reveal"); loginView.classList.remove("hidden");
+  if (focus) { window.scrollTo(0,0); $("shopId").focus({preventScroll:true}); }
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault(); if(busy)return; clearError();
+  const id=$("shopId").value.trim(); let secret=password.value;
+  if(!id || !secret){fail("店舗IDとパスコードを入力してください。");return;}
+  if(!window.isSecureContext || !globalThis.crypto?.subtle){fail("HTTPSまたはlocalhostで開いてください。WebCryptoが利用できません。");return;}
+  busy=true; loginButton.disabled=true; loginButton.querySelector("span").textContent="確認中…";
+  let raw;
+  try {
+    const lookup=hex(await crypto.subtle.digest("SHA-256",enc.encode(bundle.lookup_salt+":"+id)));
+    const record=Object.hasOwn(bundle.records,lookup) ? bundle.records[lookup] : null;
+    const keyMaterial=await crypto.subtle.importKey("raw",enc.encode(secret),"PBKDF2",false,["deriveKey"]); secret="";
+    // An unknown ID still runs PBKDF2. Offline attackers are not rate-limited.
+    const salt=record ? b64(record.salt) : new Uint8Array(16);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:bundle.iterations,hash:"SHA-256"},keyMaterial,{name:"AES-GCM",length:256},false,["decrypt"]);
+    if(!record)throw new Error("Invalid credentials");
+    raw=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(record.iv),additionalData:enc.encode("shutten-radar:v1:"+lookup),tagLength:128},key,b64(record.ciphertext)));
+    const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(raw));
+    if(data.shop_id!==id || !Array.isArray(data.cases))throw new Error("Invalid data");
+    show(data); form.reset(); resetPasswordVisibility();
+  } catch (_) { logout(false); $("shopId").value=id; fail("店舗IDまたはパスコードが正しくありません。最新版のページで再度お試しください。"); password.focus(); }
+  finally { if(raw)raw.fill(0); secret=""; password.value=""; busy=false; loginButton.disabled=false; loginButton.querySelector("span").textContent="ログイン"; }
+});
+$("passwordToggle").addEventListener("click",()=>{
+  if(password.type==="password"){password.type="text";$("passwordIcon").setAttribute("href","#i-eye-off");$("passwordToggle").setAttribute("aria-label","パスコードを非表示");$("passwordToggle").setAttribute("aria-pressed","true");}else resetPasswordVisibility();
+});
+$("logout").addEventListener("click",()=>logout());
+document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;renderCases();setTab(filter==="all"?"homeTop":"information");}));
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{const target=b.dataset.target;setTab(target);if(target==="homeTop" || target==="information"){filter=target==="homeTop"?"all":"results";renderCases();}$(target).scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}));
+window.addEventListener("pagehide",()=>{if(current)logout(false);});
+window.addEventListener("pageshow",e=>{if(e.persisted)logout(false);});
+window.addEventListener("focus",()=>{if(current)renderCases();});
+loginButton.disabled=false;
+</script>
+</body>
+</html>
